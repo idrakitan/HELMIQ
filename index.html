@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111318">
+<meta name="description" content="HELMIQ smart helmet safety companion">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>HELMIQ — Smart Helmet Safety</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0e12;--panel:#171a21;--panel2:#20242d;--line:#303641;--muted:#9ba4b2;--red:#e12d3f;--green:#35c98a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f8fa;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:620px;margin:auto;padding:env(safe-area-inset-top) 18px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 2px 18px}
+.brand{font-weight:900;font-size:25px;letter-spacing:2px}.tag{font-size:10px;color:var(--muted);letter-spacing:1.5px;margin-top:3px}
+.pill{border:1px solid #315c49;color:#72e0ae;background:#14271f;border-radius:30px;padding:7px 10px;font-size:11px}
+h1{font-size:25px;margin:12px 0 5px} .sub{color:var(--muted);font-size:13px;line-height:1.5}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin:15px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.label{font-size:11px;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase}
+.value{font-weight:700;margin-top:6px}.status{font-size:12px;color:var(--muted);margin-top:5px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:7px}
+.dot.green{background:var(--green);box-shadow:0 0 10px #35c98a66}
+button{border:0;border-radius:12px;padding:13px 15px;font-weight:700;font-size:14px;color:white;background:#303641;cursor:pointer}
+button.primary{background:var(--red)}button.secondary{background:#303641}button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:var(--panel2);border-radius:13px;padding:13px}.metric strong{display:block;font-size:18px;margin-top:6px}
+.full{width:100%}.mapbox{background:linear-gradient(135deg,#1c2930,#18221e);border-radius:13px;padding:16px;min-height:110px;display:flex;flex-direction:column;justify-content:center}
+.coords{font-size:12px;color:#c2ccd6;word-break:break-word;margin-top:7px}
+input{width:100%;padding:13px;background:#101319;border:1px solid var(--line);border-radius:11px;color:white;font-size:15px;margin:7px 0 10px}
+.contact{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.contact:last-child{border:0}.small{font-size:11px;color:var(--muted);line-height:1.5}
+footer{text-align:center;color:#727b88;font-size:10px;line-height:1.6;padding:15px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#292f39;color:white;padding:11px 16px;border-radius:20px;font-size:12px;display:none;max-width:90%;z-index:5}
+a{color:#ff7884}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="brand">HELMIQ</div><div class="tag">SMART HELMET SAFETY</div></div><div class="pill">● SAFETY HUB</div></header>
+<h1>Your ride. Your safety.</h1><div class="sub">A first-stage HELMIQ companion. Connect your phone location and prepare emergency contacts.</div>
+
+<section class="card">
+ <div class="row"><div><div class="label">Helmet connection</div><div class="value"><span class="dot"></span>Not connected</div><div class="status">Bluetooth hardware setup comes in a later phase.</div></div><div style="font-size:28px">⌁</div></div>
+</section>
+
+<section class="card">
+ <div class="row"><div><div class="label">Live location</div><div class="value" id="gpsStatus">Location not started</div></div><div style="font-size:25px">⌖</div></div>
+ <div class="mapbox" style="margin-top:14px"><div class="label">Current GPS coordinates</div><div class="coords" id="coords">Tap “Get my location” to request permission.</div></div>
+ <div class="row" style="margin-top:12px"><button class="secondary" id="locate">Get my location</button><button class="secondary" id="share">Share location</button></div>
+ <div class="small" style="margin-top:10px">Location works when this page is served over HTTPS and you allow location access. Accuracy depends on your iPad/iPhone hardware and signal.</div>
+</section>
+
+<section class="grid">
+ <div class="metric"><div class="label">Crash detection</div><strong>Not active</strong><div class="status">Helmet sensor not connected</div></div>
+ <div class="metric"><div class="label">Bluetooth</div><strong>Not connected</strong><div class="status">BLE integration pending</div></div>
+</section>
+
+<section class="card">
+ <div class="label">Emergency contacts</div>
+ <div class="sub" style="margin:7px 0 10px">Add a trusted person who can receive your emergency message.</div>
+ <input id="contactName" placeholder="Contact name" autocomplete="name">
+ <input id="contactPhone" placeholder="Phone number (e.g. +60123456789)" inputmode="tel">
+ <button class="secondary full" id="addContact">Add emergency contact</button>
+ <div id="contacts"></div>
+</section>
+
+<section class="card">
+ <div class="row"><div><div class="label">Emergency assistance</div><div class="value">SOS Emergency</div></div><div style="font-size:25px">⚠</div></div>
+ <p class="small">Use only in a real emergency. HELMIQ will prepare a text message with your latest location and open your messaging app. You must review and press Send yourself.</p>
+ <button class="primary full" id="sos">SOS — Prepare emergency message</button>
+</section>
+
+<footer>HELMIQ EARLY ACCESS · Prototype build 0.1<br>This is not an emergency-response service. Do not rely on it as your only safety measure. In Malaysia, call 999 for emergencies.</footer>
+</main><div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let currentPosition=null;
+let contacts=JSON.parse(localStorage.getItem('helmiq_contacts')||'[]');
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2800)}
+function renderContacts(){
+ const box=$('contacts');box.innerHTML='';
+ if(!contacts.length){box.innerHTML='<p class="small">No emergency contacts added yet.</p>';return}
+ contacts.forEach((c,i)=>{const row=document.createElement('div');row.className='contact';const span=document.createElement('span');span.textContent=c.name+' · '+c.phone;const b=document.createElement('button');b.textContent='Remove';b.style.padding='7px 10px';b.onclick=()=>{contacts.splice(i,1);saveContacts()};row.append(span,b);box.append(row)})
+}
+function saveContacts(){localStorage.setItem('helmiq_contacts',JSON.stringify(contacts));renderContacts()}
+$('addContact').onclick=()=>{const name=$('contactName').value.trim(),phone=$('contactPhone').value.trim();if(!name||!phone){toast('Enter a name and phone number.');return}if(!/^[+0-9][0-9 ()-]{6,20}$/.test(phone)){toast('Check the phone number format.');return}contacts.push({name,phone});saveContacts();$('contactName').value='';$('contactPhone').value='';toast('Emergency contact saved on this device.')};
+function getLocation(){return new Promise((resolve,reject)=>{if(!navigator.geolocation)return reject(new Error('Geolocation is not supported by this browser.'));navigator.geolocation.getCurrentPosition(p=>{currentPosition=p;const lat=p.coords.latitude.toFixed(6),lon=p.coords.longitude.toFixed(6);$('gpsStatus').textContent='Location received';$('coords').textContent=`${lat}, ${lon} · Accuracy ±${Math.round(p.coords.accuracy)} m` ;resolve({lat,lon})},e=>reject(e),{enableHighAccuracy:true,timeout:15000,maximumAge:10000})})}
+$('locate').onclick=async()=>{ $('gpsStatus').textContent='Getting location…';try{await getLocation();toast('Location updated.')}catch(e){$('gpsStatus').textContent='Could not get location';toast(e.message+' Check Safari permissions and HTTPS.')}}
+$('share').onclick=async()=>{try{const p=await getLocation();const url=`https://maps.google.com/?q=${p.lat},${p.lon}`;if(navigator.share)await navigator.share({title:'My HELMIQ location',text:'My current location: '+url});else{await navigator.clipboard.writeText(url);toast('Map link copied.')}}catch(e){toast(e.message)}};
+$('sos').onclick=async()=>{if(!contacts.length){toast('Add an emergency contact first.');return}try{const p=await getLocation();const map=`https://maps.google.com/?q=${p.lat},${p.lon}`;const message=`EMERGENCY: I may need help. My latest location: ${map}`;const phone=contacts[0].phone.replace(/[^\d+]/g,'');window.location.href=`sms:${phone}?&body=${encodeURIComponent(message)}`}catch(e){toast('Could not get location. SOS message was not prepared. '+e.message)}};
+renderContacts();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
